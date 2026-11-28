@@ -1,3 +1,14 @@
+/*
+ * File: logger.h
+ * Description: Flash storage and telemetry logging interface using LittleFS.
+ *              Version 0.8: binary flight files "/flight<n>.dat" (the JSON document of 4 KB
+ *              of the previous versions only kept about 30 samples), with the gyroscope
+ *              rates and the attitude quaternion. The JSON flights of the previous
+ *              versions ("/flight<n>.json") are still read and dumped.
+ * Author: Boris du Reau
+ * Copyright (c) 2012-2026 Boris du Reau
+ */
+
 #ifndef _LOGGER_H
 #define _LOGGER_H
 
@@ -10,11 +21,17 @@ struct FlightDataStruct {
   long diffTime;
   long altitude;
   long temperature;
-  //long humidity;
   long pressure;
   float accelX;
   float accelY;
   float accelZ;
+  float gyroX;    // body rates, dps (bias removed), version 0.8
+  float gyroY;
+  float gyroZ;
+  float q0;       // attitude quaternion w, x, y, z (body -> world, Z up), version 0.8
+  float q1;
+  float q2;
+  float q3;
 };
 
 struct FlightMinAndMaxStruct {
@@ -24,8 +41,6 @@ struct FlightMinAndMaxStruct {
   long maxTemperature;
   long minPressure;
   long maxPressure;
-  /*long minHumidity;
-  long maxHumidity;*/
   float minAccelX;
   float maxAccelX;
   float minAccelY;
@@ -50,19 +65,20 @@ class logger {
     FlightDataStruct* getFlightData();
     void setFlightTimeData(long diffTime);
     void setFlightAltitudeData(long altitude);
-    void setFlightPressureData( long pressure);
-    //void setFlightHumidityData( long humidity);
+    void setFlightPressureData(long pressure);
     void setFlightTemperatureData(long temperature);
     void setAccelX(float accelX);
     void setAccelY(float accelY);
     void setAccelZ(float accelZ);
+    void setGyro(float x, float y, float z);
+    void setAttitude(const float q[4]);
+    // true if the loaded flight has the gyroscope and the attitude (version 0.8 files)
+    bool hasAttitude();
     void getFlightMinAndMax(long flightNbr);
     long getMaxTemperature();
     long getMaxPressure();
     long getMinAltitude();
     long getMaxAltitude();
-    /*long getMinHumidity();
-    long getMaxHumidity();*/
     float getMinAccelX();
     float getMaxAccelX();
     float getMinAccelY();
@@ -77,8 +93,10 @@ class logger {
     FlightDataStruct* flightData;
     FlightDataStruct currentRecord;
     long dataPos;
-    unsigned int msgChk( char * buffer, long length );
+    bool loadedHasAttitude;
+    bool readJsonFlight(long flightNbr);
+    unsigned int msgChk(char *buffer, long length);
     FlightMinAndMaxStruct _FlightMinAndMax;
 };
 
-#endif
+#endif // _LOGGER_H

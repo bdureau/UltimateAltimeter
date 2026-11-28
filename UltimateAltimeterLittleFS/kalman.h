@@ -1,19 +1,22 @@
+/*
+ * File: kalman.h
+ * Description: 1D Kalman filter implementation for barometric altitude estimation.
+ * Author: Boris du Reau
+ * Copyright (c) 2012-2026 Boris du Reau
+ */
+
 #ifndef _KALMAN_H
 #define _KALMAN_H
-
-extern void KalmanInit();
-extern float KalmanCalc (float altitude);
 
 class Kalman {
   public:
     Kalman();
-    float KalmanCalc(float);
-    void setKalmanQ(float);
-    void setKalmanR(float);
-    
+    float KalmanCalc(float altitude);
+    void setKalmanQ(float Q);
+    void setKalmanR(float R);
+
   private:
-    //Kalman Variables
-    float f_1 = 1.00000; //cast as float
+    float f_1 = 1.0f;
     float kalman_x;
     float kalman_x_last;
     float kalman_p;
@@ -24,4 +27,5 @@ class Kalman {
     float kalman_x_temp;
     float kalman_p_temp;
 };
-#endif
+
+#endif // _KALMAN_H
