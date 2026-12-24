@@ -28,12 +28,17 @@ and another one that uses the LittleFS library
 https://github.com/bdureau/UltimateAltimeter/tree/main/UltimateAltimeterLittleFS
 
 The project depend on the following libraries
-  - TFT
+  - TFT_eSPI (my fork, see below)
   - Button2
   - TFT_eWidget
-  - Preferences or LittleFS
-  - BME280
+  - BME280 (BME280I2C.h and EnvironmentCalculations.h)
   - SensorLib (used for the QMI8658 sensor)
+
+The LittleFS version also needs
+  - BMP280, from my [support libraries](https://github.com/bdureau/AltimetersLibs)
+  - ArduinoJson
+
+The Preferences, LittleFS and WiFi libraries are installed with the ESP32 support
     
 You will need my fork of the TFT_eSPI
 https://github.com/bdureau/TFT_eSPI
